@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Minimalist notice banner placeholder (hidden for clean UI).
 class PrototypeNoticeBanner extends StatelessWidget {

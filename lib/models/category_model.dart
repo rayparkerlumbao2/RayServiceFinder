@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ServiceCategory {
   final String id;
@@ -17,7 +17,8 @@ class ServiceCategory {
 
   static const String homeRepair = 'Home Repair and Maintenance';
   static const String personalHousehold = 'Personal and Household Services';
-  static const String professionalTutoring = 'Professional Services and Tutoring';
+  static const String professionalTutoring =
+      'Professional Services and Tutoring';
 
   static const List<String> allCategoryNames = [
     homeRepair,
@@ -36,14 +37,16 @@ class ServiceCategory {
     ServiceCategory(
       id: 'cat_personal_household',
       title: personalHousehold,
-      description: 'Cleaning, laundry, cooking, childcare, gardening & wellness',
+      description:
+          'Cleaning, laundry, cooking, childcare, gardening & wellness',
       icon: Icons.cleaning_services_rounded,
       accentColor: Color(0xFF0D9488),
     ),
     ServiceCategory(
       id: 'cat_professional_tutoring',
       title: professionalTutoring,
-      description: 'Academic tutoring, IT support, tax advice, coaching & language',
+      description:
+          'Academic tutoring, IT support, tax advice, coaching & language',
       icon: Icons.school_rounded,
       accentColor: Color(0xFF4F46E5),
     ),

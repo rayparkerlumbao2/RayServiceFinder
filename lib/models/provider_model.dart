@@ -8,6 +8,9 @@ class ProviderModel {
   final String shortDescription;
   final String bio;
   final String location;
+  final String? barangay;
+  final String? city;
+  final String? municipality;
   final String contactPhone;
   final String contactEmail;
   final double rating;
@@ -17,6 +20,7 @@ class ProviderModel {
   final List<String> badges;
   final String avatarInitials;
   final int avatarColorHex;
+  final String? photoUrl;
   final List<ServiceModel> services;
 
   const ProviderModel({
@@ -27,6 +31,9 @@ class ProviderModel {
     required this.shortDescription,
     required this.bio,
     required this.location,
+    this.barangay,
+    this.city,
+    this.municipality,
     required this.contactPhone,
     required this.contactEmail,
     required this.rating,
@@ -36,6 +43,7 @@ class ProviderModel {
     required this.badges,
     required this.avatarInitials,
     required this.avatarColorHex,
+    this.photoUrl,
     required this.services,
   });
 
@@ -48,6 +56,9 @@ class ProviderModel {
       'shortDescription': shortDescription,
       'bio': bio,
       'location': location,
+      'barangay': barangay ?? '',
+      'city': city ?? '',
+      'municipality': municipality ?? '',
       'contactPhone': contactPhone,
       'contactEmail': contactEmail,
       'rating': rating,
@@ -57,6 +68,7 @@ class ProviderModel {
       'badges': badges,
       'avatarInitials': avatarInitials,
       'avatarColorHex': avatarColorHex,
+      'photoUrl': photoUrl ?? '',
       'services': services.map((s) => s.toMap()).toList(),
     };
   }
@@ -83,6 +95,9 @@ class ProviderModel {
       shortDescription: map['shortDescription'] ?? '',
       bio: map['bio'] ?? '',
       location: map['location'] ?? '',
+      barangay: map['barangay'] as String?,
+      city: map['city'] as String?,
+      municipality: map['municipality'] as String?,
       contactPhone: map['contactPhone'] ?? '',
       contactEmail: map['contactEmail'] ?? '',
       rating: (map['rating'] as num?)?.toDouble() ?? 5.0,
@@ -92,6 +107,7 @@ class ProviderModel {
       badges: badgeList,
       avatarInitials: map['avatarInitials'] ?? 'P',
       avatarColorHex: (map['avatarColorHex'] as num?)?.toInt() ?? 0xFF0D2C54,
+      photoUrl: map['photoUrl'] as String?,
       services: serviceList,
     );
   }
@@ -104,6 +120,9 @@ class ProviderModel {
     String? shortDescription,
     String? bio,
     String? location,
+    String? barangay,
+    String? city,
+    String? municipality,
     String? contactPhone,
     String? contactEmail,
     double? rating,
@@ -113,6 +132,7 @@ class ProviderModel {
     List<String>? badges,
     String? avatarInitials,
     int? avatarColorHex,
+    String? photoUrl,
     List<ServiceModel>? services,
   }) {
     return ProviderModel(
@@ -123,6 +143,9 @@ class ProviderModel {
       shortDescription: shortDescription ?? this.shortDescription,
       bio: bio ?? this.bio,
       location: location ?? this.location,
+      barangay: barangay ?? this.barangay,
+      city: city ?? this.city,
+      municipality: municipality ?? this.municipality,
       contactPhone: contactPhone ?? this.contactPhone,
       contactEmail: contactEmail ?? this.contactEmail,
       rating: rating ?? this.rating,
@@ -132,6 +155,7 @@ class ProviderModel {
       badges: badges ?? this.badges,
       avatarInitials: avatarInitials ?? this.avatarInitials,
       avatarColorHex: avatarColorHex ?? this.avatarColorHex,
+      photoUrl: photoUrl ?? this.photoUrl,
       services: services ?? this.services,
     );
   }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../models/inquiry_model.dart';
 import '../../models/provider_model.dart';
@@ -114,7 +114,7 @@ class _SendInquiryScreenState extends State<SendInquiryScreen> {
         title: const Text('Inquiry Sent'),
         content: Text(
           'Sent to ${widget.provider.name}.',
-          style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+          style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
         ),
         actions: [
           TextButton(
@@ -185,7 +185,7 @@ class _SendInquiryScreenState extends State<SendInquiryScreen> {
                         children: [
                           Text(
                             widget.provider.name,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
                               color: AppColors.textPrimary,
@@ -193,7 +193,7 @@ class _SendInquiryScreenState extends State<SendInquiryScreen> {
                           ),
                           Text(
                             widget.provider.businessName,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               color: AppColors.textSecondary,
                             ),
@@ -212,7 +212,7 @@ class _SendInquiryScreenState extends State<SendInquiryScreen> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Service',
                       style: TextStyle(
                         fontSize: 13,

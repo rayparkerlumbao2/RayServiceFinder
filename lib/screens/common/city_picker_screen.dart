@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../state/app_state.dart';
 import '../../theme/app_colors.dart';
@@ -66,10 +66,7 @@ class _CityPickerScreenState extends State<CityPickerScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('Select city'),
-        elevation: 0,
-      ),
+      appBar: AppBar(title: const Text('Select city'), elevation: 0),
       body: Column(
         children: [
           // Search field
@@ -81,11 +78,11 @@ class _CityPickerScreenState extends State<CityPickerScreen> {
               style: const TextStyle(fontSize: 14),
               decoration: InputDecoration(
                 hintText: 'Search city...',
-                hintStyle: const TextStyle(
+                hintStyle: TextStyle(
                   fontSize: 13,
                   color: AppColors.textMuted,
                 ),
-                prefixIcon: const Icon(
+                prefixIcon: Icon(
                   Icons.search_rounded,
                   size: 20,
                   color: AppColors.textSecondary,
@@ -106,7 +103,7 @@ class _CityPickerScreenState extends State<CityPickerScreen> {
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(
+                  borderSide: BorderSide(
                     color: AppColors.primary,
                     width: 1.5,
                   ),
@@ -122,7 +119,7 @@ class _CityPickerScreenState extends State<CityPickerScreen> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.location_off_rounded,
                           size: 36,
                           color: AppColors.textMuted,
@@ -130,7 +127,7 @@ class _CityPickerScreenState extends State<CityPickerScreen> {
                         const SizedBox(height: 8),
                         Text(
                           'No cities match "$_query"',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             color: AppColors.textSecondary,
                           ),
@@ -141,10 +138,8 @@ class _CityPickerScreenState extends State<CityPickerScreen> {
                 : ListView.separated(
                     padding: const EdgeInsets.symmetric(vertical: 4),
                     itemCount: filtered.length,
-                    separatorBuilder: (context, index) => const Divider(
-                      height: 1,
-                      indent: 56,
-                    ),
+                    separatorBuilder: (context, index) =>
+                        const Divider(height: 1, indent: 56),
                     itemBuilder: (context, index) {
                       final city = filtered[index];
                       final isSelected = city == _selected;
@@ -161,15 +156,16 @@ class _CityPickerScreenState extends State<CityPickerScreen> {
                           city,
                           style: TextStyle(
                             fontSize: 14,
-                            fontWeight:
-                                isSelected ? FontWeight.w700 : FontWeight.w500,
+                            fontWeight: isSelected
+                                ? FontWeight.w700
+                                : FontWeight.w500,
                             color: isSelected
                                 ? AppColors.primary
                                 : AppColors.textPrimary,
                           ),
                         ),
                         trailing: isSelected
-                            ? const Icon(
+                            ? Icon(
                                 Icons.check_circle_rounded,
                                 size: 20,
                                 color: AppColors.primary,

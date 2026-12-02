@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../theme/app_colors.dart';
 import 'custom_button.dart';
 
@@ -28,25 +29,20 @@ class EmptyStateView extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              width: 56,
-              height: 56,
+              width: 72,
+              height: 72,
               decoration: BoxDecoration(
-                color: AppColors.surfaceSubtle,
+                color: AppColors.primaryLight,
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.cardBorder),
               ),
-              child: Icon(
-                icon,
-                size: 26,
-                color: AppColors.textMuted,
-              ),
+              child: Icon(icon, size: 32, color: AppColors.primary),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
             Text(
               title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 15,
+              style: TextStyle(
+                fontSize: 16,
                 fontWeight: FontWeight.w700,
                 color: AppColors.textPrimary,
               ),
@@ -55,19 +51,19 @@ class EmptyStateView extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 12,
+              style: TextStyle(
+                fontSize: 13,
                 color: AppColors.textSecondary,
               ),
             ),
             if (buttonLabel != null && onButtonPressed != null) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: 20),
               CustomButton(
                 label: buttonLabel!,
                 onPressed: onButtonPressed,
                 variant: ButtonVariant.primary,
                 isFullWidth: false,
-                height: 38,
+                height: 42,
               ),
             ],
           ],

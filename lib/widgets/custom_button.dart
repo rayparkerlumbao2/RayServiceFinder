@@ -1,12 +1,9 @@
-import 'package:flutter/material.dart';
-import '../theme/app_colors.dart';
+import 'package:material_ui/material_ui.dart';
 
-enum ButtonVariant {
-  primary,
-  secondary,
-  outline,
-  danger,
-}
+import '../theme/app_colors.dart';
+import 'motion_widgets.dart';
+
+enum ButtonVariant { primary, secondary, outline, danger }
 
 class CustomButton extends StatelessWidget {
   final String label;
@@ -48,7 +45,7 @@ class CustomButton extends StatelessWidget {
       case ButtonVariant.outline:
         bgColor = Colors.transparent;
         fgColor = AppColors.textPrimary;
-        border = const BorderSide(color: AppColors.cardBorder, width: 1);
+        border = BorderSide(color: AppColors.cardBorder, width: 1);
         break;
       case ButtonVariant.danger:
         bgColor = AppColors.errorLight;
@@ -91,30 +88,34 @@ class CustomButton extends StatelessWidget {
       elevation: 0,
       shadowColor: Colors.transparent,
       side: border,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       padding: const EdgeInsets.symmetric(horizontal: 16),
     );
 
     if (isFullWidth) {
-      return SizedBox(
-        width: double.infinity,
+      return PressScale(
+        enabled: !isLoading && onPressed != null,
+        child: SizedBox(
+          width: double.infinity,
+          height: height,
+          child: ElevatedButton(
+            style: buttonStyle,
+            onPressed: isLoading ? null : onPressed,
+            child: childWidget,
+          ),
+        ),
+      );
+    }
+
+    return PressScale(
+      enabled: !isLoading && onPressed != null,
+      child: SizedBox(
         height: height,
         child: ElevatedButton(
           style: buttonStyle,
           onPressed: isLoading ? null : onPressed,
           child: childWidget,
         ),
-      );
-    }
-
-    return SizedBox(
-      height: height,
-      child: ElevatedButton(
-        style: buttonStyle,
-        onPressed: isLoading ? null : onPressed,
-        child: childWidget,
       ),
     );
   }

@@ -1,9 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../models/provider_model.dart';
 import '../../models/service_model.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/custom_button.dart';
+import '../../widgets/motion_widgets.dart';
+import '../../widgets/profile_avatar.dart';
 import '../../widgets/rating_badge.dart';
 import 'send_inquiry_screen.dart';
 
@@ -18,7 +20,7 @@ class ProviderDetailsScreen extends StatelessWidget {
   });
 
   void _showContactDialog(BuildContext context, String title, String value) {
-    showDialog(
+    showAppDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -52,7 +54,7 @@ class ProviderDetailsScreen extends StatelessWidget {
                 color: AppColors.surfaceSubtle,
                 borderRadius: BorderRadius.circular(6),
               ),
-              child: const Center(
+              child: Center(
                 child: Text(
                   'Preview',
                   style: TextStyle(
@@ -67,7 +69,7 @@ class ProviderDetailsScreen extends StatelessWidget {
       ),
       bottomNavigationBar: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: AppColors.surface,
           border: Border(top: BorderSide(color: AppColors.cardBorder)),
         ),
@@ -94,7 +96,7 @@ class ProviderDetailsScreen extends StatelessWidget {
                       provider.services.isNotEmpty
                           ? 'From ${provider.services.first.formattedPrice}'
                           : 'Custom rates',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         color: AppColors.textSecondary,
                       ),
@@ -135,16 +137,16 @@ class ProviderDetailsScreen extends StatelessWidget {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        CircleAvatar(
-                          radius: 30,
-                          backgroundColor: Color(provider.avatarColorHex),
-                          child: Text(
-                            provider.avatarInitials,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800,
-                            ),
+                        Hero(
+                          tag: 'provider_avatar_${provider.id}',
+                          child: ProfileAvatar(
+                            userId: provider.id,
+                            photoUrl: provider.photoUrl,
+                            radius: 30,
+                            isProvider: true,
+                            initials: provider.avatarInitials,
+                            backgroundColor: Color(provider.avatarColorHex),
+                            foregroundColor: Colors.white,
                           ),
                         ),
                         const SizedBox(width: 14),
@@ -155,12 +157,18 @@ class ProviderDetailsScreen extends StatelessWidget {
                               Row(
                                 children: [
                                   Flexible(
-                                    child: Text(
-                                      provider.name,
-                                      style: const TextStyle(
-                                        fontSize: 17,
-                                        fontWeight: FontWeight.w700,
-                                        color: AppColors.textPrimary,
+                                    child: Hero(
+                                      tag: 'provider_name_${provider.id}',
+                                      child: Material(
+                                        type: MaterialType.transparency,
+                                        child: Text(
+                                          provider.name,
+                                          style: TextStyle(
+                                            fontSize: 17,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppColors.textPrimary,
+                                          ),
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -192,7 +200,7 @@ class ProviderDetailsScreen extends StatelessWidget {
                               const SizedBox(height: 2),
                               Text(
                                 provider.businessName,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 13,
                                   color: AppColors.textSecondary,
                                 ),
@@ -278,7 +286,7 @@ class ProviderDetailsScreen extends StatelessWidget {
                       ),
                       child: Text(
                         provider.category,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                           color: AppColors.badgeBlueText,
@@ -327,7 +335,7 @@ class ProviderDetailsScreen extends StatelessWidget {
                       ),
                       child: Text(
                         '${provider.experienceYears}y exp',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w500,
                           color: AppColors.textSecondary,
@@ -348,7 +356,7 @@ class ProviderDetailsScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'About',
                       style: TextStyle(
                         fontSize: 14,
@@ -359,7 +367,7 @@ class ProviderDetailsScreen extends StatelessWidget {
                     const SizedBox(height: 6),
                     Text(
                       provider.bio,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         color: AppColors.textSecondary,
                         height: 1.4,
@@ -368,7 +376,7 @@ class ProviderDetailsScreen extends StatelessWidget {
                     const SizedBox(height: 10),
                     Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.location_on_outlined,
                           size: 16,
                           color: AppColors.textMuted,
@@ -377,7 +385,7 @@ class ProviderDetailsScreen extends StatelessWidget {
                         Expanded(
                           child: Text(
                             provider.location,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               color: AppColors.textSecondary,
                             ),
@@ -395,7 +403,7 @@ class ProviderDetailsScreen extends StatelessWidget {
             // Services
             Text(
               'Services (${provider.services.length})',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
                 color: AppColors.textPrimary,
@@ -411,7 +419,7 @@ class ProviderDetailsScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: AppColors.cardBorder),
                 ),
-                child: const Center(
+                child: Center(
                   child: Text(
                     'No services listed.',
                     style: TextStyle(
@@ -455,7 +463,7 @@ class ProviderDetailsScreen extends StatelessWidget {
                     children: [
                       Text(
                         service.title,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
                           color: AppColors.textPrimary,
@@ -464,7 +472,7 @@ class ProviderDetailsScreen extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(
                         service.description,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           color: AppColors.textSecondary,
                           height: 1.3,
@@ -478,7 +486,7 @@ class ProviderDetailsScreen extends StatelessWidget {
                 const SizedBox(width: 12),
                 Text(
                   service.formattedPrice,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                     color: AppColors.primary,
@@ -500,7 +508,7 @@ class ProviderDetailsScreen extends StatelessWidget {
                       color: AppColors.surfaceSubtle,
                       borderRadius: BorderRadius.circular(4),
                     ),
-                    child: const Text(
+                    child: Text(
                       'Negotiable',
                       style: TextStyle(
                         fontSize: 10,
@@ -522,7 +530,7 @@ class ProviderDetailsScreen extends StatelessWidget {
                       ),
                     );
                   },
-                  child: const Text(
+                  child: Text(
                     'Select',
                     style: TextStyle(
                       fontSize: 12,

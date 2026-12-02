@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../theme/app_colors.dart';
 
 class RatingBadge extends StatelessWidget {
@@ -24,11 +25,7 @@ class RatingBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            Icons.star_rounded,
-            color: AppColors.starAmber,
-            size: size + 2,
-          ),
+          Icon(Icons.star_rounded, color: AppColors.starAmber, size: size + 2),
           const SizedBox(width: 3),
           Text(
             rating.toStringAsFixed(1),

@@ -1,25 +1,26 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../../models/category_model.dart';
 import '../../models/provider_model.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/custom_button.dart';
 import '../../widgets/custom_text_field.dart';
+import '../../widgets/motion_widgets.dart';
 import '../resident/provider_details_screen.dart';
 
 class ProviderProfileEditorScreen extends StatefulWidget {
   final ProviderModel provider;
 
-  const ProviderProfileEditorScreen({
-    super.key,
-    required this.provider,
-  });
+  const ProviderProfileEditorScreen({super.key, required this.provider});
 
   @override
-  State<ProviderProfileEditorScreen> createState() => _ProviderProfileEditorScreenState();
+  State<ProviderProfileEditorScreen> createState() =>
+      _ProviderProfileEditorScreenState();
 }
 
-class _ProviderProfileEditorScreenState extends State<ProviderProfileEditorScreen> {
+class _ProviderProfileEditorScreenState
+    extends State<ProviderProfileEditorScreen> {
   final _formKey = GlobalKey<FormState>();
 
   late TextEditingController _nameController;
@@ -71,7 +72,9 @@ class _ProviderProfileEditorScreenState extends State<ProviderProfileEditorScree
       return;
     }
 
-    final expYears = int.tryParse(_experienceController.text.trim()) ?? widget.provider.experienceYears;
+    final expYears =
+        int.tryParse(_experienceController.text.trim()) ??
+        widget.provider.experienceYears;
 
     final updatedProvider = widget.provider.copyWith(
       name: _nameController.text.trim(),
@@ -99,7 +102,9 @@ class _ProviderProfileEditorScreenState extends State<ProviderProfileEditorScree
   }
 
   void _previewProfile() {
-    final expYears = int.tryParse(_experienceController.text.trim()) ?? widget.provider.experienceYears;
+    final expYears =
+        int.tryParse(_experienceController.text.trim()) ??
+        widget.provider.experienceYears;
     final tempProvider = widget.provider.copyWith(
       name: _nameController.text.trim(),
       businessName: _businessNameController.text.trim(),
@@ -115,10 +120,8 @@ class _ProviderProfileEditorScreenState extends State<ProviderProfileEditorScree
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => ProviderDetailsScreen(
-          provider: tempProvider,
-          isPreviewMode: true,
-        ),
+        builder: (context) =>
+            ProviderDetailsScreen(provider: tempProvider, isPreviewMode: true),
       ),
     );
   }
@@ -133,7 +136,10 @@ class _ProviderProfileEditorScreenState extends State<ProviderProfileEditorScree
         actions: [
           TextButton(
             onPressed: _saveProfile,
-            child: const Text('Save', style: TextStyle(fontWeight: FontWeight.w700)),
+            child: const Text(
+              'Save',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
           ),
           const SizedBox(width: 8),
         ],
@@ -164,8 +170,14 @@ class _ProviderProfileEditorScreenState extends State<ProviderProfileEditorScree
                       const SizedBox(height: 6),
                       TextButton.icon(
                         onPressed: _previewProfile,
-                        icon: const Icon(Icons.remove_red_eye_outlined, size: 15),
-                        label: const Text('Preview', style: TextStyle(fontSize: 12)),
+                        icon: const Icon(
+                          Icons.remove_red_eye_outlined,
+                          size: 15,
+                        ),
+                        label: const Text(
+                          'Preview',
+                          style: TextStyle(fontSize: 12),
+                        ),
                       ),
                     ],
                   ),
@@ -175,9 +187,14 @@ class _ProviderProfileEditorScreenState extends State<ProviderProfileEditorScree
 
                 // Availability Toggle
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
                   decoration: BoxDecoration(
-                    color: _isAvailable ? AppColors.successLight : AppColors.surfaceSubtle,
+                    color: _isAvailable
+                        ? AppColors.successLight
+                        : AppColors.surfaceSubtle,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
                       color: _isAvailable
@@ -196,18 +213,25 @@ class _ProviderProfileEditorScreenState extends State<ProviderProfileEditorScree
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
-                              color: _isAvailable ? AppColors.success : AppColors.textPrimary,
+                              color: _isAvailable
+                                  ? AppColors.success
+                                  : AppColors.textPrimary,
                             ),
                           ),
                           Text(
-                            _isAvailable ? 'Accepting new requests' : 'Currently not taking requests',
-                            style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                            _isAvailable
+                                ? 'Accepting new requests'
+                                : 'Currently not taking requests',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: AppColors.textSecondary,
+                            ),
                           ),
                         ],
                       ),
-                      Switch(
+                      SmoothSwitch(
                         value: _isAvailable,
-                        activeTrackColor: AppColors.success,
+                        activeColor: AppColors.success,
                         onChanged: (val) => setState(() => _isAvailable = val),
                       ),
                     ],
@@ -222,7 +246,9 @@ class _ProviderProfileEditorScreenState extends State<ProviderProfileEditorScree
                   hintText: 'Full name',
                   prefixIcon: Icons.person_outline_rounded,
                   validator: (value) {
-                    if (value == null || value.trim().isEmpty) return 'Required';
+                    if (value == null || value.trim().isEmpty) {
+                      return 'Required';
+                    }
                     return null;
                   },
                 ),
@@ -235,7 +261,9 @@ class _ProviderProfileEditorScreenState extends State<ProviderProfileEditorScree
                   hintText: 'Business name',
                   prefixIcon: Icons.storefront_outlined,
                   validator: (value) {
-                    if (value == null || value.trim().isEmpty) return 'Required';
+                    if (value == null || value.trim().isEmpty) {
+                      return 'Required';
+                    }
                     return null;
                   },
                 ),
@@ -246,7 +274,7 @@ class _ProviderProfileEditorScreenState extends State<ProviderProfileEditorScree
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Category',
                       style: TextStyle(
                         fontSize: 13,
@@ -266,14 +294,21 @@ class _ProviderProfileEditorScreenState extends State<ProviderProfileEditorScree
                         child: DropdownButton<String>(
                           value: _selectedCategory,
                           isExpanded: true,
-                          items: ServiceCategory.allCategoryNames.map((category) {
+                          items: ServiceCategory.allCategoryNames.map((
+                            category,
+                          ) {
                             return DropdownMenuItem(
                               value: category,
-                              child: Text(category, style: const TextStyle(fontSize: 13)),
+                              child: Text(
+                                category,
+                                style: const TextStyle(fontSize: 13),
+                              ),
                             );
                           }).toList(),
                           onChanged: (val) {
-                            if (val != null) setState(() => _selectedCategory = val);
+                            if (val != null) {
+                              setState(() => _selectedCategory = val);
+                            }
                           },
                         ),
                       ),
@@ -290,7 +325,9 @@ class _ProviderProfileEditorScreenState extends State<ProviderProfileEditorScree
                   prefixIcon: Icons.timeline_rounded,
                   keyboardType: TextInputType.number,
                   validator: (value) {
-                    if (value == null || value.trim().isEmpty) return 'Required';
+                    if (value == null || value.trim().isEmpty) {
+                      return 'Required';
+                    }
                     return null;
                   },
                 ),
@@ -304,7 +341,9 @@ class _ProviderProfileEditorScreenState extends State<ProviderProfileEditorScree
                   prefixIcon: Icons.phone_outlined,
                   keyboardType: TextInputType.phone,
                   validator: (value) {
-                    if (value == null || value.trim().isEmpty) return 'Required';
+                    if (value == null || value.trim().isEmpty) {
+                      return 'Required';
+                    }
                     return null;
                   },
                 ),
@@ -318,7 +357,9 @@ class _ProviderProfileEditorScreenState extends State<ProviderProfileEditorScree
                   prefixIcon: Icons.email_outlined,
                   keyboardType: TextInputType.emailAddress,
                   validator: (value) {
-                    if (value == null || value.trim().isEmpty) return 'Required';
+                    if (value == null || value.trim().isEmpty) {
+                      return 'Required';
+                    }
                     return null;
                   },
                 ),
@@ -331,7 +372,9 @@ class _ProviderProfileEditorScreenState extends State<ProviderProfileEditorScree
                   hintText: 'e.g. Springfield',
                   prefixIcon: Icons.location_on_outlined,
                   validator: (value) {
-                    if (value == null || value.trim().isEmpty) return 'Required';
+                    if (value == null || value.trim().isEmpty) {
+                      return 'Required';
+                    }
                     return null;
                   },
                 ),
@@ -345,17 +388,16 @@ class _ProviderProfileEditorScreenState extends State<ProviderProfileEditorScree
                   prefixIcon: Icons.notes_rounded,
                   maxLines: 3,
                   validator: (value) {
-                    if (value == null || value.trim().isEmpty) return 'Required';
+                    if (value == null || value.trim().isEmpty) {
+                      return 'Required';
+                    }
                     return null;
                   },
                 ),
 
                 const SizedBox(height: 24),
 
-                CustomButton(
-                  label: 'Save',
-                  onPressed: _saveProfile,
-                ),
+                CustomButton(label: 'Save', onPressed: _saveProfile),
 
                 const SizedBox(height: 20),
               ],

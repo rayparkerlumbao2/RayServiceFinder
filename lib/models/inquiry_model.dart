@@ -29,6 +29,11 @@ class InquiryModel {
 
   String get formattedDate => '${createdAt.month}/${createdAt.day}/${createdAt.year}';
 
+  bool get isPending {
+    final s = status.toLowerCase();
+    return s != 'accepted' && s != 'completed' && s != 'declined';
+  }
+
   Map<String, dynamic> toMap() {
     return {
       'id': id,

@@ -1,215 +1,524 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../../models/inquiry_model.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_colors.dart';
-import '../../widgets/empty_state_view.dart';
+import '../../widgets/motion_widgets.dart';
+import '../../widgets/profile_avatar.dart';
+import '../common/inquiry_detail_screen.dart';
 
-class InquiryHistoryScreen extends StatelessWidget {
+class InquiryHistoryScreen extends StatefulWidget {
   final bool showAppBar;
 
-  const InquiryHistoryScreen({
-    super.key,
-    this.showAppBar = true,
-  });
+  const InquiryHistoryScreen({super.key, this.showAppBar = true});
 
-  Color _getStatusColor(String status) {
+  @override
+  State<InquiryHistoryScreen> createState() => _InquiryHistoryScreenState();
+}
+
+class _InquiryHistoryScreenState extends State<InquiryHistoryScreen> {
+  String _filter = 'All'; // 'All', 'Pending', 'Completed'
+
+  static const _filters = [
+    {'label': 'All', 'icon': null},
+    {'label': 'Pending', 'icon': Icons.access_time_rounded},
+    {'label': 'Completed', 'icon': Icons.check_rounded},
+  ];
+
+  String _statusLabel(String status) {
     switch (status.toLowerCase()) {
       case 'accepted':
-        return AppColors.success;
+        return 'Completed';
       case 'declined':
-        return AppColors.error;
+        return 'Declined';
       case 'in review':
-        return AppColors.accentTeal;
+        return 'In Progress';
       case 'submitted':
+      default:
+        return 'Pending';
+    }
+  }
+
+  IconData _statusIcon(String label) {
+    switch (label) {
+      case 'Completed':
+        return Icons.check_circle_rounded;
+      case 'In Progress':
+        return Icons.check_circle_outline_rounded;
+      case 'Declined':
+        return Icons.cancel_rounded;
+      case 'Pending':
+      default:
+        return Icons.access_time_rounded;
+    }
+  }
+
+  Color _statusColor(String label) {
+    switch (label) {
+      case 'Completed':
+        return AppColors.success;
+      case 'In Progress':
+        return AppColors.success;
+      case 'Declined':
+        return AppColors.error;
+      case 'Pending':
       default:
         return AppColors.primary;
     }
   }
 
-  void _showInquiryDetails(BuildContext context, InquiryModel inquiry) {
-    showModalBottomSheet(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  inquiry.serviceTitle,
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: _getStatusColor(inquiry.status).withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text(
-                    inquiry.status,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: _getStatusColor(inquiry.status),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Provider: ${inquiry.providerName}',
-              style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'Schedule: ${inquiry.preferredSchedule}',
-              style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
-            ),
-            const SizedBox(height: 12),
-            const Divider(),
-            const SizedBox(height: 12),
-            const Text(
-              'Message:',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              inquiry.message.isNotEmpty ? inquiry.message : 'No message.',
-              style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
-            ),
-            const SizedBox(height: 20),
-          ],
-        ),
-      ),
-    );
+  String _timeAgo(DateTime dt) {
+    final diff = DateTime.now().difference(dt);
+    if (diff.inMinutes < 1) return 'just now';
+    if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
+    if (diff.inHours < 24) return '${diff.inHours}h ago';
+    if (diff.inDays < 7) return '${diff.inDays}d ago';
+    return '${dt.month}/${dt.day}/${dt.year}';
+  }
+
+  List<InquiryModel> _applyFilter(List<InquiryModel> all) {
+    if (_filter == 'All') return all;
+    return all.where((inq) {
+      final label = _statusLabel(inq.status);
+      if (_filter == 'Pending') {
+        return label == 'Pending' || label == 'In Progress';
+      }
+      if (_filter == 'Completed') {
+        return label == 'Completed' || label == 'Declined';
+      }
+      return true;
+    }).toList();
   }
 
   @override
   Widget build(BuildContext context) {
     final appState = AppStateScope.of(context);
-    final inquiries = appState.getResidentInquiries();
-
-    final body = inquiries.isEmpty
-        ? EmptyStateView(
-            icon: Icons.chat_bubble_outline_rounded,
-            title: 'No inquiries',
-            message: 'Your sent requests will show here.',
-          )
-        : ListView.builder(
-            padding: const EdgeInsets.all(16),
-            itemCount: inquiries.length,
-            itemBuilder: (context, index) {
-              final inquiry = inquiries[index];
-              return _buildInquiryCard(context, inquiry);
-            },
-          );
-
-    if (!showAppBar) {
-      return Scaffold(
-        backgroundColor: AppColors.background,
-        body: SafeArea(child: body),
-      );
-    }
+    final allInquiries = appState.getResidentInquiries();
+    final inquiries = _applyFilter(allInquiries);
+    final user = appState.currentUser;
+    final initials = (user?.avatarInitials?.isNotEmpty == true)
+        ? user!.avatarInitials!
+        : 'A';
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('Inquiries'),
-        elevation: 0,
+      body: Stack(
+        children: [
+          // Decorative background circles
+          Positioned(
+            top: -60,
+            right: -50,
+            child: Container(
+              width: 220,
+              height: 220,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppColors.primary.withValues(alpha: 0.07),
+              ),
+            ),
+          ),
+          Positioned(
+            top: -20,
+            right: -80,
+            child: Container(
+              width: 190,
+              height: 190,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppColors.primarySoft.withValues(alpha: 0.08),
+              ),
+            ),
+          ),
+
+          SafeArea(
+            bottom: false,
+            child: CustomScrollView(
+              slivers: [
+                // ── Header ──
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Top bar: brand + avatar
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            RichText(
+                              text: TextSpan(
+                                children: [
+                                  TextSpan(
+                                    text: 'Service',
+                                    style: TextStyle(
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.w800,
+                                      color: AppColors.textPrimary,
+                                      letterSpacing: -0.4,
+                                    ),
+                                  ),
+                                  TextSpan(
+                                    text: 'Finder',
+                                    style: TextStyle(
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.w400,
+                                      color: AppColors.textSecondary,
+                                      letterSpacing: -0.4,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Container(
+                              decoration: const BoxDecoration(
+                                shape: BoxShape.circle,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Color(0x0D0F172A),
+                                    blurRadius: 10,
+                                    offset: Offset(0, 3),
+                                  ),
+                                ],
+                              ),
+                              child: CircleAvatar(
+                                radius: 20,
+                                backgroundColor: AppColors.surface,
+                                child: Text(
+                                  initials,
+                                  style: TextStyle(
+                                    color: AppColors.primary,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 15,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 22),
+                        Text(
+                          'Inquiries',
+                          style: TextStyle(
+                            fontSize: 28,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.textPrimary,
+                            letterSpacing: -0.5,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Your messages and requests',
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                        const SizedBox(height: 18),
+                      ],
+                    ),
+                  ),
+                ),
+
+                // ── Filter Chips (sliding blue pill) ──
+                SliverToBoxAdapter(
+                  child: SlidingChipBar<String>(
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    selectedValue: _filter,
+                    items: [
+                      for (final f in _filters)
+                        SlidingChipItem<String>(
+                          value: f['label'] as String,
+                          label: f['label'] as String,
+                          icon: f['icon'] as IconData?,
+                        ),
+                    ],
+                    onSelected: (val) => setState(() => _filter = val),
+                  ),
+                ),
+
+                const SliverToBoxAdapter(child: SizedBox(height: 18)),
+
+                // ── Inquiry Cards (cross-fades on filter + staggered) ──
+                SliverToBoxAdapter(
+                  child: AnimatedFilterContent(
+                    filterKey: _filter,
+                    child: inquiries.isEmpty
+                        ? _buildEmptyState()
+                        : Padding(
+                            padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
+                            child: Column(
+                              children: [
+                                for (int index = 0;
+                                    index < inquiries.length;
+                                    index++)
+                                  StaggeredListItem(
+                                    key: ValueKey(
+                                      '${_filter}_${inquiries[index].id}',
+                                    ),
+                                    index: index,
+                                    child: Padding(
+                                      padding:
+                                          const EdgeInsets.only(bottom: 12),
+                                      child: PressScale(
+                                        child: _buildInquiryCard(
+                                          context,
+                                          inquiries[index],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                _buildEndOfList(),
+                              ],
+                            ),
+                          ),
+                  ),
+                ),
+
+                // Extra bottom padding for floating nav bar
+                const SliverToBoxAdapter(child: SizedBox(height: 80)),
+              ],
+            ),
+          ),
+        ],
       ),
-      body: body,
     );
   }
 
   Widget _buildInquiryCard(BuildContext context, InquiryModel inquiry) {
-    final statusColor = _getStatusColor(inquiry.status);
+    final label = _statusLabel(inquiry.status);
+    final color = _statusColor(label);
+    final iconData = _statusIcon(label);
+    final initials = inquiry.providerName
+        .split(' ')
+        .take(2)
+        .map((w) => w.isNotEmpty ? w[0].toUpperCase() : '')
+        .join();
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.cardBorder),
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0A0F172A),
+            blurRadius: 14,
+            offset: Offset(0, 4),
+          ),
+        ],
       ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: () => _showInquiryDetails(context, inquiry),
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Text(
-                      inquiry.serviceTitle,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: statusColor.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: Text(
-                      inquiry.status,
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        color: statusColor,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Text(
-                inquiry.providerName,
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.textSecondary,
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(18),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => InquiryDetailScreen(
+                  inquiry: inquiry,
+                  isProviderView: false,
                 ),
               ),
-              const SizedBox(height: 6),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    inquiry.preferredSchedule,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: AppColors.textMuted,
+            );
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Avatar with availability dot
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    ProfileAvatar(
+                      userId: inquiry.providerId,
+                      radius: 23,
+                      isProvider: true,
+                      initials: initials,
+                      backgroundColor: AppColors.primaryLight,
+                      foregroundColor: AppColors.primary,
                     ),
-                  ),
-                  Text(
-                    inquiry.formattedDate,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: AppColors.textMuted,
+                    Positioned(
+                      right: 0,
+                      bottom: 0,
+                      child: Container(
+                        width: 10,
+                        height: 10,
+                        decoration: BoxDecoration(
+                          color: AppColors.success,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 2),
+                        ),
+                      ),
                     ),
+                  ],
+                ),
+
+                const SizedBox(width: 14),
+
+                // Name, message, status
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              inquiry.providerName,
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.textPrimary,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          Text(
+                            _timeAgo(inquiry.createdAt),
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textMuted,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        inquiry.message.isNotEmpty
+                            ? inquiry.message
+                            : inquiry.serviceTitle,
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: AppColors.textSecondary,
+                          height: 1.3,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 6),
+                      AnimatedStatusBadge(
+                        statusKey: label,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: color.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(iconData, size: 13, color: color),
+                              const SizedBox(width: 4),
+                              Text(
+                                label,
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: color,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            ],
+                ),
+
+                const SizedBox(width: 6),
+                Padding(
+                  padding: EdgeInsets.only(top: 14),
+                  child: Icon(
+                    Icons.chevron_right_rounded,
+                    size: 18,
+                    color: AppColors.textMuted,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildEndOfList() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 28),
+      child: Column(
+        children: [
+          Container(
+            width: 72,
+            height: 72,
+            decoration: BoxDecoration(
+              color: AppColors.primaryLight,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.chat_bubble_rounded,
+              size: 32,
+              color: AppColors.primary,
+            ),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            'No more inquiries',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            "You're all caught up!",
+            style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEmptyState() {
+    return Padding(
+      padding: const EdgeInsets.only(top: 60),
+      child: Column(
+        children: [
+          Container(
+            width: 72,
+            height: 72,
+            decoration: BoxDecoration(
+              color: AppColors.primaryLight,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.chat_bubble_outline_rounded,
+              size: 32,
+              color: AppColors.primary,
+            ),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            'No inquiries yet',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Your sent requests will show here.',
+            style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+          ),
+        ],
       ),
     );
   }

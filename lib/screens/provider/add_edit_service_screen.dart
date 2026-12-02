@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../models/category_model.dart';
 import '../../models/provider_model.dart';
@@ -7,6 +7,7 @@ import '../../state/app_state.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/custom_button.dart';
 import '../../widgets/custom_text_field.dart';
+import '../../widgets/motion_widgets.dart';
 
 class AddEditServiceScreen extends StatefulWidget {
   final ProviderModel provider;
@@ -129,7 +130,7 @@ class _AddEditServiceScreenState extends State<AddEditServiceScreen> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Category',
                       style: TextStyle(
                         fontSize: 13,
@@ -232,7 +233,7 @@ class _AddEditServiceScreenState extends State<AddEditServiceScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Unit',
                             style: TextStyle(
                               fontSize: 13,
@@ -277,22 +278,38 @@ class _AddEditServiceScreenState extends State<AddEditServiceScreen> {
 
                 const SizedBox(height: 10),
 
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text(
-                    'Negotiable',
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Negotiable',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            Text(
+                              'Flexible pricing',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      SmoothSwitch(
+                        value: _isNegotiable,
+                        activeColor: AppColors.primary,
+                        onChanged: (val) => setState(() => _isNegotiable = val),
+                      ),
+                    ],
                   ),
-                  subtitle: const Text(
-                    'Flexible pricing',
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                  value: _isNegotiable,
-                  activeTrackColor: AppColors.primary,
-                  onChanged: (val) => setState(() => _isNegotiable = val),
                 ),
 
                 const SizedBox(height: 10),
